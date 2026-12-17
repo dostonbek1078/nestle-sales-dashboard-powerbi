@@ -135,6 +135,12 @@ table _Measures
 		displayFolder: 5 Sales Rep
 		lineageTag: 5462102b-dd36-4b3b-b650-f0ab0ba6b4ce
 
+	measure 'YoY Growth' =
+			VAR v = [Revenue YoY %]
+			RETURN
+			    IF ( ISBLANK ( v ), "No prior year", FORMAT ( v, "+0.0%;-0.0%;0.0%" ) )
+		lineageTag: 743a5b56-d6e4-40cf-b7f5-5dd155b66084
+
 	column Value
 		dataType: int64
 		isHidden
