@@ -32,13 +32,11 @@ table _Measures
 		lineageTag: 5896df29-a2fb-42e6-8762-a0a3c5229556
 
 	measure 'Revenue YoY %' =
-			VAR CurrentRevenue = [Total Revenue]
-			VAR PriorRevenue = [Revenue PY]
+			VAR LastYear = YEAR ( MAX ( FactSales[Date] ) )
+			VAR CurrentRevenue = CALCULATE ( [Total Revenue], DimDate[Year] = LastYear )
+			VAR PriorRevenue = CALCULATE ( [Total Revenue], DimDate[Year] = LastYear - 1 )
 			RETURN
-			    IF (
-			        HASONEVALUE ( DimDate[Year] ) && NOT ISBLANK ( PriorRevenue ),
-			        DIVIDE ( CurrentRevenue - PriorRevenue, PriorRevenue )
-			    )
+			    IF ( NOT ISBLANK ( PriorRevenue ), DIVIDE ( CurrentRevenue - PriorRevenue, PriorRevenue ) )
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 2 Time Intelligence
 		lineageTag: d0227004-a047-42e4-9370-e63fb383a616
@@ -105,12 +103,24 @@ table _Measures
 		displayFolder: 4 Pareto
 		lineageTag: 98f58174-8d0e-4820-8af1-4c80fac4b176
 
-	measure 'Top 20% Products Revenue Share' = VAR ItemRevenue = ADDCOLUMNS ( ALLSELECTED ( DimProduct[Product] ), "@Rev", [Total Revenue] ) VAR NumTop = INT ( ROUNDUP ( COUNTROWS ( ItemRevenue ) * 0.2, 0 ) ) VAR TopRevenue = SUMX ( TOPN ( NumTop, ItemRevenue, [@Rev], DESC ), [@Rev] ) RETURN DIVIDE ( TopRevenue, SUMX ( ItemRevenue, [@Rev] ) )
+	measure 'Top 20% Products Revenue Share' =
+			VAR ItemRevenue =
+			    ADDCOLUMNS ( ALLSELECTED ( DimProduct[Product] ), "@Rev", [Total Revenue] )
+			VAR NumTop = INT ( ROUNDUP ( COUNTROWS ( ItemRevenue ) * 0.2, 0 ) )
+			VAR TopRevenue = SUMX ( TOPN ( NumTop, ItemRevenue, [@Rev], DESC ), [@Rev] )
+			RETURN
+			    DIVIDE ( TopRevenue, SUMX ( ItemRevenue, [@Rev] ) )
 		formatString: 0.0%
 		displayFolder: 4 Pareto
 		lineageTag: ec08641a-0c16-48ae-af91-89ee354270b7
 
-	measure 'Top 20% Reps Revenue Share' = VAR ItemRevenue = ADDCOLUMNS ( ALLSELECTED ( DimSalesRep[SalesRep] ), "@Rev", [Total Revenue] ) VAR NumTop = INT ( ROUNDUP ( COUNTROWS ( ItemRevenue ) * 0.2, 0 ) ) VAR TopRevenue = SUMX ( TOPN ( NumTop, ItemRevenue, [@Rev], DESC ), [@Rev] ) RETURN DIVIDE ( TopRevenue, SUMX ( ItemRevenue, [@Rev] ) )
+	measure 'Top 20% Reps Revenue Share' =
+			VAR ItemRevenue =
+			    ADDCOLUMNS ( ALLSELECTED ( DimSalesRep[SalesRep] ), "@Rev", [Total Revenue] )
+			VAR NumTop = INT ( ROUNDUP ( COUNTROWS ( ItemRevenue ) * 0.2, 0 ) )
+			VAR TopRevenue = SUMX ( TOPN ( NumTop, ItemRevenue, [@Rev], DESC ), [@Rev] )
+			RETURN
+			    DIVIDE ( TopRevenue, SUMX ( ItemRevenue, [@Rev] ) )
 		formatString: 0.0%
 		displayFolder: 4 Pareto
 		lineageTag: f12012c0-73db-460f-bed0-75b80e6a5c91
