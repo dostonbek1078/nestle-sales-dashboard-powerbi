@@ -55,8 +55,9 @@ All relationships are one-to-many with single-direction filtering.
 | 4 Pareto | Cumulative Revenue % (Product), Top 20% Products Revenue Share, Top 20% Reps Revenue Share |
 | 5 Sales Rep | Active Sales Reps, Revenue per Rep |
 
-All divisions use `DIVIDE`; the YoY measure uses `HASONEVALUE` so it only shows a value when one
-year is in context.
+All divisions use `DIVIDE`. `Revenue YoY %` compares the latest year in the current filter context
+with the year before (2014 vs 2013 when no year is selected: +3.3%). The Top 20% measures use
+`TOPN` over `ADDCOLUMNS(ALLSELECTED(...))`, so they respect the slicers.
 
 ## Report pages
 
