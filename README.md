@@ -45,18 +45,20 @@ Gross Margin and Target vs Actual are not part of this report.
 
 All relationships are one-to-many with single-direction filtering.
 
-## DAX measures (19, in the `_Measures` table)
+## DAX measures (20, in the `_Measures` table)
 
 | Folder | Measures |
 |---|---|
 | 1 Core | Total Revenue, Units Sold, Transactions, Avg Sale per Transaction, Avg Selling Price |
 | 2 Time Intelligence | Revenue PY, Revenue YoY %, Revenue YTD, Revenue PM, Revenue MoM % |
+| (card label) | YoY Growth: shows the YoY % as text, or "No prior year" when 2013 is selected |
 | 3 Share & Rank | Revenue Share % (Total), Revenue Share % (Selected), Product Rank, Rep Rank |
 | 4 Pareto | Cumulative Revenue % (Product), Top 20% Products Revenue Share, Top 20% Reps Revenue Share |
 | 5 Sales Rep | Active Sales Reps, Revenue per Rep |
 
 All divisions use `DIVIDE`. `Revenue YoY %` compares the latest year in the current filter context
-with the year before (2014 vs 2013 when no year is selected: +3.3%). The Top 20% measures use
+with the year before (2014 vs 2013 when no year is selected: +3.3%). For 2013 there is no prior year in the data, so the
+KPI card shows "No prior year" instead of a blank. The Top 20% measures use
 `TOPN` over `ADDCOLUMNS(ALLSELECTED(...))`, so they respect the slicers.
 
 ## Report pages
