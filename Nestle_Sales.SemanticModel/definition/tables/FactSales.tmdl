@@ -1,0 +1,64 @@
+table FactSales
+	lineageTag: d2ffaa0e-e75b-489e-b830-257396d4f8c3
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd.MM.yyyy
+		lineageTag: c722ec56-3a53-4d46-8069-77addb37b15a
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SalesRep
+		dataType: string
+		isHidden
+		lineageTag: 199fa702-c2f5-429e-8586-13fc76eac119
+		summarizeBy: none
+		sourceColumn: SalesRep
+
+	column Product
+		dataType: string
+		isHidden
+		lineageTag: d9e760b7-06d2-423d-a0dd-79036f33f283
+		summarizeBy: none
+		sourceColumn: Product
+
+	column City
+		dataType: string
+		isHidden
+		lineageTag: df0fd4a1-5d18-4522-9112-91a5dc23a2b3
+		summarizeBy: none
+		sourceColumn: City
+
+	column Units
+		dataType: int64
+		formatString: #,0
+		lineageTag: 54717865-a57b-4fd8-8721-9e3197e5b55d
+		summarizeBy: sum
+		sourceColumn: Units
+
+	column Price
+		dataType: double
+		formatString: #,0
+		lineageTag: b963b205-5b67-4ee8-bba7-29362454f470
+		summarizeBy: none
+		sourceColumn: Price
+
+	column Revenue
+		dataType: double
+		formatString: #,0
+		lineageTag: 5de65301-c6b2-46ea-a1cc-acc5de1a89f2
+		summarizeBy: sum
+		sourceColumn: Revenue
+
+	partition FactSales = m
+		mode: import
+		source =
+				let
+				    Source = Sales_Staging,
+				    Selected = Table.SelectColumns(Source, {"Date", "SalesRep", "Product", "City", "Units", "Price", "Revenue"})
+				in
+				    Selected
+

@@ -1,0 +1,32 @@
+table DimRegion
+	lineageTag: 0295cda3-6c44-4022-8f09-5efe0ce21ea2
+
+	column City
+		dataType: string
+		isKey
+		lineageTag: d0efeeae-f80a-4394-9518-0a6bc86dfd92
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: 2c139d02-295a-4471-b956-b8b53796d224
+		summarizeBy: none
+		sourceColumn: State
+
+	column Region
+		dataType: string
+		lineageTag: c61b7ae9-8123-43b1-829a-0cd3e2555427
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition DimRegion = m
+		mode: import
+		source =
+				let
+				    // Grain: one row per City (each City belongs to exactly one State and Region in the source)
+				    Source = Table.Distinct(Table.SelectColumns(Sales_Staging, {"City", "State", "Region"})),
+				    Sorted = Table.Sort(Source, {{"Region", Order.Ascending}, {"State", Order.Ascending}, {"City", Order.Ascending}})
+				in
+				    Sorted
+

@@ -1,0 +1,19 @@
+table DimProduct
+	lineageTag: 5ca687b2-7431-417d-8452-d27407fa703c
+
+	column Product
+		dataType: string
+		isKey
+		lineageTag: 08d74e61-6eda-4ba1-9ce8-56d9b4f058be
+		summarizeBy: none
+		sourceColumn: Product
+
+	partition DimProduct = m
+		mode: import
+		source =
+				let
+				    Source = Table.Distinct(Table.SelectColumns(Sales_Staging, {"Product"})),
+				    Sorted = Table.Sort(Source, {{"Product", Order.Ascending}})
+				in
+				    Sorted
+

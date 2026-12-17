@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Nestle_Sales"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "01d16242-d58a-41e7-aa6e-976f2e6820c7"
+  }
+}

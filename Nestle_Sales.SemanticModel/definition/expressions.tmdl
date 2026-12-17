@@ -1,0 +1,38 @@
+expression FilePath = "C:\Users\user\Documents\Nestle_Sales_Dashboard\Sales.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a1e409f8-4258-44b2-bd99-4af7ff5c520d
+
+	annotation PBI_ResultType = Text
+
+expression Sales_Staging =
+		let
+		    // 1. Read the Excel workbook (path comes from the FilePath parameter)
+		    Source = Excel.Workbook(File.Contents(FilePath), null, true),
+		    Sheet = Source{[Item = "Sheet1", Kind = "Sheet"]}[Data],
+		    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars = true]),
+		    // 2. Explicit data types (never rely on auto-detect)
+		    Typed = Table.TransformColumnTypes(Promoted, {
+		        {"Date", type date}, {"SalesRep", type text}, {"Product", type text},
+		        {"Units", Int64.Type}, {"Price", type number}, {"Total Sales", type number},
+		        {"City", type text}, {"State", type text}, {"Region", type text}, {"Day", type text}}),
+		    // 3. Standardise text: remove non-printing chars, trim, collapse double spaces
+		    CleanText = (t as nullable text) as nullable text =>
+		        if t = null then null
+		        else Text.Combine(List.Select(Text.Split(Text.Clean(t), " "), each _ <> ""), " "),
+		    Standardised = Table.TransformColumns(Typed, {
+		        {"SalesRep", CleanText, type text}, {"Product", CleanText, type text},
+		        {"City", CleanText, type text}, {"State", CleanText, type text}, {"Region", CleanText, type text}}),
+		    // 4. Drop rows that cannot be analysed (no date / units / price)
+		    NoNulls = Table.SelectRows(Standardised, each [Date] <> null and [Units] <> null and [Price] <> null),
+		    // 5. Remove exact duplicate rows (decision documented in README - no OrderID in source)
+		    Deduped = Table.Distinct(NoNulls),
+		    // 6. Day is derivable from Date -> belongs to DimDate, not the fact table
+		    RemovedDay = Table.RemoveColumns(Deduped, {"Day"}),
+		    // 7. Recompute revenue from its drivers instead of trusting the Excel formula column
+		    AddedRevenue = Table.AddColumn(RemovedDay, "Revenue", each [Units] * [Price], type number),
+		    Result = Table.RemoveColumns(AddedRevenue, {"Total Sales"})
+		in
+		    Result
+	lineageTag: 5fcfd5a8-fe4f-4a1c-87fc-f816882dd42a
+
+	annotation PBI_ResultType = Table
+

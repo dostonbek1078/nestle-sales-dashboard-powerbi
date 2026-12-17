@@ -1,0 +1,19 @@
+table DimSalesRep
+	lineageTag: f3429efb-612e-43c0-9147-6b74e0631c20
+
+	column SalesRep
+		dataType: string
+		isKey
+		lineageTag: 70d20aba-c41d-4a2a-bfe3-a92e5b69f8c9
+		summarizeBy: none
+		sourceColumn: SalesRep
+
+	partition DimSalesRep = m
+		mode: import
+		source =
+				let
+				    Source = Table.Distinct(Table.SelectColumns(Sales_Staging, {"SalesRep"})),
+				    Sorted = Table.Sort(Source, {{"SalesRep", Order.Ascending}})
+				in
+				    Sorted
+

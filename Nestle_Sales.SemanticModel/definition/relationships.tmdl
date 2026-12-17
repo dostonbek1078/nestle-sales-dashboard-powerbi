@@ -1,0 +1,16 @@
+relationship 3c181492-b62a-4aa1-b9f4-481ed168972d
+	fromColumn: FactSales.Date
+	toColumn: DimDate.Date
+
+relationship 9e55d5df-c6b2-4591-b19d-7511c5639e94
+	fromColumn: FactSales.Product
+	toColumn: DimProduct.Product
+
+relationship 1d1be73e-1468-4853-b73d-1666aaba9acd
+	fromColumn: FactSales.City
+	toColumn: DimRegion.City
+
+relationship 88c49aff-a1fe-489a-893d-f64a2072a4a2
+	fromColumn: FactSales.SalesRep
+	toColumn: DimSalesRep.SalesRep
+
